@@ -51,7 +51,8 @@ class ChessDotCom:
     @staticmethod
     @cache.memoize(timeout=CACHE_LONG_TTL)
     def generate_avatar_png_b64(avatar_url):
-        avatar_resp = requests.get(avatar_url)
+        avatar_resp = requests.get(avatar_url, headers=CHESS_DOT_COM_HEADERS)
+        avatar_resp.raise_for_status()
         return f"""data:image/png;base64,{base64.b64encode(avatar_resp.content).decode("utf-8")}"""
 
     @staticmethod
