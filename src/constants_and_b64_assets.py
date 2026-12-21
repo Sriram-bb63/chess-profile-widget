@@ -10,6 +10,11 @@ HEADERS = {
     "Connection": "keep-alive",
 }
 
+CHESS_DOT_COM_HEADERS = {
+    "User-Agent": "chess-profile-widget/1.0 (+https://github.com/Sriram-bb63/chess-profile-widget)",
+    "Accept": "application/json",
+}
+
 CHESS_DOT_COM_BASE_URL = "https://api.chess.com"
 LICHESS_BASE_URL = "https://lichess.org"
 

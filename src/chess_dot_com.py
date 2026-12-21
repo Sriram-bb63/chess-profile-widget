@@ -22,14 +22,14 @@ class ChessDotCom:
     @cache.memoize(timeout=CACHE_LONG_TTL)
     def get_profile_data(username):
         profile_url = f"{CHESS_DOT_COM_BASE_URL}/pub/player/{username}"
-        profile_resp = requests.get(profile_url, headers=HEADERS)
+        profile_resp = requests.get(profile_url, headers=CHESS_DOT_COM_HEADERS)
         return profile_resp
 
     @staticmethod
     @cache.memoize(timeout=CACHE_SHORT_TTL)
     def get_player_stats(username):
         stats_url = f"{CHESS_DOT_COM_BASE_URL}/pub/player/{username}/stats"
-        stats_resp = requests.get(stats_url, headers=HEADERS)
+        stats_resp = requests.get(stats_url, headers=CHESS_DOT_COM_HEADERS)
         return stats_resp
 
     @staticmethod
