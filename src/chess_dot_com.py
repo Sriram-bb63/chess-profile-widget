@@ -1,12 +1,15 @@
 import base64
 import concurrent.futures
 import copy
+import logging
 
 import requests
 
 from .cache import cache
 from .constants_and_b64_assets import *
 from .utils import *
+
+logger = logging.getLogger(__name__)
 
 
 class ChessDotCom:
@@ -62,10 +65,17 @@ class ChessDotCom:
         with concurrent.futures.ThreadPoolExecutor() as executor:
             profile_future = executor.submit(ChessDotCom.get_profile_data, username)
             stats_future = executor.submit(ChessDotCom.get_player_stats, username)
-            profile_resp = profile_future.result()
-            stats_resp = stats_future.result()
+            try:
+                profile_resp = profile_future.result()
+                stats_resp = stats_future.result()
+            except requests.RequestException:
+                logger.exception(f"Chess.com request failed: USERNAME={username}")
+                raise
 
         if profile_resp.status_code != 200:
+            logger.error(
+                f"Could not fetch Chess.com profile: USERNAME={username} - {profile_resp.status_code} - {profile_resp.text}",
+            )
             return {"error": "Could not fetch profile data from chess.com"}
         profile_body = profile_resp.json()
         profile_summary["username"] = username
@@ -83,6 +93,9 @@ class ChessDotCom:
 
         # Get stats data
         if stats_resp.status_code != 200:
+            logger.error(
+                f"Could not fetch Chess.com stats: USERNAME={username} - {stats_resp.status_code} - {stats_resp.text}",
+            )
             return {"error": "Could not fetch stats data from chess.com"}
         stats_body = stats_resp.json()
         profile_summary["stats"] = {}

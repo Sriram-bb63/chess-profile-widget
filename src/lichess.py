@@ -1,11 +1,14 @@
 import concurrent.futures
 import copy
+import logging
 
 import requests
 
 from .cache import cache
 from .constants_and_b64_assets import *
 from .utils import *
+
+logger = logging.getLogger(__name__)
 
 
 class Lichess:
@@ -86,13 +89,20 @@ class Lichess:
             rapid_future = executor.submit(Lichess.get_rapid_stats, username)
             blitz_future = executor.submit(Lichess.get_blitz_stats, username)
             bullet_future = executor.submit(Lichess.get_bullet_stats, username)
-            profile_resp = profile_future.result()
-            rapid_resp = rapid_future.result()
-            blitz_resp = blitz_future.result()
-            bullet_resp = bullet_future.result()
+            try:
+                profile_resp = profile_future.result()
+                rapid_resp = rapid_future.result()
+                blitz_resp = blitz_future.result()
+                bullet_resp = bullet_future.result()
+            except requests.RequestException:
+                logger.exception(f"Lichess request failed: USERNAME={username}")
+                raise
 
         # Profile
         if profile_resp.status_code != 200:
+            logger.error(
+                f"Could not fetch Lichess profile: USERNAME={username} - {profile_resp.status_code} - {profile_resp.text}",
+            )
             return {"error": "Could not fetch profile data from lichess.org"}
         profile_body = profile_resp.json()
         is_acc_disabled = profile_body.get("disabled")
@@ -121,6 +131,9 @@ class Lichess:
             or blitz_resp.status_code != 200
             or bullet_resp.status_code != 200
         ):
+            logger.error(
+                f"Could not fetch Lichess stats: USERNAME={username} - RAPID {rapid_resp.status_code} {rapid_resp.text} - BLITZ {blitz_resp.status_code} {blitz_resp.text} - BULLET {bullet_resp.status_code} {bullet_resp.text}",
+            )
             return {"error": "Could not fetch player stats from lichess.org"}
         rapid_body = rapid_resp.json()
         blitz_body = blitz_resp.json()
