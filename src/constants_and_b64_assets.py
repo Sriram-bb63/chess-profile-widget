@@ -1,7 +1,7 @@
 import re
 
 CACHE_SHORT_TTL = 3600  # 1h
-CACHE_LONG_TTL = 432000  # 12h
+CACHE_LONG_TTL = 43200  # 12h
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
