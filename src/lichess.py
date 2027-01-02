@@ -4,7 +4,7 @@ import logging
 
 import requests
 
-from .cache import cache
+from .cache import cache, is_successful_response
 from .constants_and_b64_assets import *
 from .utils import *
 
@@ -17,28 +17,28 @@ class Lichess:
         pass
 
     @staticmethod
-    @cache.memoize(timeout=CACHE_LONG_TTL)
+    @cache.memoize(timeout=CACHE_LONG_TTL, response_filter=is_successful_response)
     def get_profile_data(username):
         profile_url = f"{LICHESS_BASE_URL}/api/user/{username}"
         profile_resp = requests.get(profile_url, headers=HEADERS)
         return profile_resp
 
     @staticmethod
-    @cache.memoize(timeout=CACHE_SHORT_TTL)
+    @cache.memoize(timeout=CACHE_SHORT_TTL, response_filter=is_successful_response)
     def get_rapid_stats(username):
         rapid_url = f"{LICHESS_BASE_URL}/api/user/{username}/perf/rapid"
         rapid_resp = requests.get(rapid_url, headers=HEADERS)
         return rapid_resp
 
     @staticmethod
-    @cache.memoize(timeout=CACHE_SHORT_TTL)
+    @cache.memoize(timeout=CACHE_SHORT_TTL, response_filter=is_successful_response)
     def get_blitz_stats(username):
         blitz_url = f"{LICHESS_BASE_URL}/api/user/{username}/perf/blitz"
         blitz_resp = requests.get(blitz_url, headers=HEADERS)
         return blitz_resp
 
     @staticmethod
-    @cache.memoize(timeout=CACHE_SHORT_TTL)
+    @cache.memoize(timeout=CACHE_SHORT_TTL, response_filter=is_successful_response)
     def get_bullet_stats(username):
         bullet_url = f"{LICHESS_BASE_URL}/api/user/{username}/perf/bullet"
         bullet_resp = requests.get(bullet_url, headers=HEADERS)

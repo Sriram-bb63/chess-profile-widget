@@ -5,7 +5,7 @@ import logging
 
 import requests
 
-from .cache import cache
+from .cache import cache, is_successful_response
 from .constants_and_b64_assets import *
 from .utils import *
 
@@ -22,14 +22,14 @@ class ChessDotCom:
         return bool(USERNAME_REGEX.fullmatch(username))
 
     @staticmethod
-    @cache.memoize(timeout=CACHE_LONG_TTL)
+    @cache.memoize(timeout=CACHE_LONG_TTL, response_filter=is_successful_response)
     def get_profile_data(username):
         profile_url = f"{CHESS_DOT_COM_BASE_URL}/pub/player/{username}"
         profile_resp = requests.get(profile_url, headers=CHESS_DOT_COM_HEADERS)
         return profile_resp
 
     @staticmethod
-    @cache.memoize(timeout=CACHE_SHORT_TTL)
+    @cache.memoize(timeout=CACHE_SHORT_TTL, response_filter=is_successful_response)
     def get_player_stats(username):
         stats_url = f"{CHESS_DOT_COM_BASE_URL}/pub/player/{username}/stats"
         stats_resp = requests.get(stats_url, headers=CHESS_DOT_COM_HEADERS)
