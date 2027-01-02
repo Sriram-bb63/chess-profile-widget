@@ -9,7 +9,6 @@ from .lichess import Lichess
 from .utils import *
 
 app = Flask(__name__)
-app.config["CACHE_TYPE"] = "SimpleCache"
 app.logger.setLevel(logging.INFO)
 
 

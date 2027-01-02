@@ -2,13 +2,18 @@ import re
 
 CACHE_VERY_SHORT_TTL = 30 # 30s
 CACHE_SHORT_TTL = 3600  # 1h
-CACHE_LONG_TTL = 432000  # 12h
+CACHE_LONG_TTL = 43200  # 12h
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
     "Accept-Language": "en-US,en;q=0.9",
     "Connection": "keep-alive",
+}
+
+CHESS_DOT_COM_HEADERS = {
+    "User-Agent": "chess-profile-widget/1.0 (+https://github.com/Sriram-bb63/chess-profile-widget)",
+    "Accept": "application/json",
 }
 
 CHESS_DOT_COM_BASE_URL = "https://api.chess.com"

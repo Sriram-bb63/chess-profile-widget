@@ -1,12 +1,16 @@
 import concurrent.futures
 import copy
+from http import HTTPStatus
 import json
+import logging
 
 import requests
 
 from .constants_and_b64_assets import *
 from .redis_client import redis_client
 from .utils import *
+
+logger = logging.getLogger(__name__)
 
 
 class Lichess:
@@ -20,8 +24,7 @@ class Lichess:
         cached_profile = redis_client.get(redis_key)
         if cached_profile:
             cached_profile = json.loads(cached_profile)
-            if cached_profile["status_code"] == 200:
-                return cached_profile
+            return cached_profile
         profile_url = f"{LICHESS_BASE_URL}/api/user/{username}"
         profile_resp = requests.get(profile_url, headers=HEADERS)
         redis_val = {
@@ -45,8 +48,7 @@ class Lichess:
         cached_rapid_stats = redis_client.get(redis_key)
         if cached_rapid_stats:
             cached_rapid_stats = json.loads(cached_rapid_stats)
-            if cached_rapid_stats["status_code"] == 200:
-                return cached_rapid_stats
+            return cached_rapid_stats
         rapid_url = f"{LICHESS_BASE_URL}/api/user/{username}/perf/rapid"
         rapid_resp = requests.get(rapid_url, headers=HEADERS)
         redis_val = {"status_code": rapid_resp.status_code, "body": rapid_resp.json()}
@@ -67,8 +69,7 @@ class Lichess:
         cached_blitz_stats = redis_client.get(redis_key)
         if cached_blitz_stats:
             cached_blitz_stats = json.loads(cached_blitz_stats)
-            if cached_blitz_stats["status_code"] == 200:
-                return cached_blitz_stats
+            return cached_blitz_stats
         blitz_url = f"{LICHESS_BASE_URL}/api/user/{username}/perf/blitz"
         blitz_resp = requests.get(blitz_url, headers=HEADERS)
         redis_val = {"status_code": blitz_resp.status_code, "body": blitz_resp.json()}
@@ -89,8 +90,7 @@ class Lichess:
         cached_bullet_stats = redis_client.get(redis_key)
         if cached_bullet_stats:
             cached_bullet_stats = json.loads(cached_bullet_stats)
-            if cached_bullet_stats["status_code"] == 200:
-                return cached_bullet_stats
+            return cached_bullet_stats
         bullet_url = f"{LICHESS_BASE_URL}/api/user/{username}/perf/bullet"
         bullet_resp = requests.get(bullet_url, headers=HEADERS)
         redis_val = {"status_code": bullet_resp.status_code, "body": bullet_resp.json()}
@@ -150,13 +150,20 @@ class Lichess:
             rapid_future = executor.submit(Lichess.get_rapid_stats, username)
             blitz_future = executor.submit(Lichess.get_blitz_stats, username)
             bullet_future = executor.submit(Lichess.get_bullet_stats, username)
-            profile_resp = profile_future.result()
-            rapid_resp = rapid_future.result()
-            blitz_resp = blitz_future.result()
-            bullet_resp = bullet_future.result()
+            try:
+                profile_resp = profile_future.result()
+                rapid_resp = rapid_future.result()
+                blitz_resp = blitz_future.result()
+                bullet_resp = bullet_future.result()
+            except requests.RequestException:
+                logger.exception(f"Lichess request failed: USERNAME={username}")
+                raise
 
         # Profile
-        if profile_resp["status_code"] != 200:
+        if profile_resp["status_code"] != HTTPStatus.OK:
+            logger.error(
+                f"Could not fetch Lichess profile: USERNAME={username} - {profile_resp['status_code']} - {profile_resp['body']}",
+            )
             return {"error": "Could not fetch profile data from lichess.org"}
         profile_body = profile_resp["body"]
         is_acc_disabled = profile_body.get("disabled")
@@ -181,10 +188,13 @@ class Lichess:
 
         # Stats
         if (
-            rapid_resp["status_code"] != 200
-            or blitz_resp["status_code"] != 200
-            or bullet_resp["status_code"] != 200
+            rapid_resp["status_code"] != HTTPStatus.OK
+            or blitz_resp["status_code"] != HTTPStatus.OK
+            or bullet_resp["status_code"] != HTTPStatus.OK
         ):
+            logger.error(
+                f"Could not fetch Lichess stats: USERNAME={username} - RAPID {rapid_resp['status_code']} {rapid_resp['body']} - BLITZ {blitz_resp['status_code']} {blitz_resp['body']} - BULLET {bullet_resp['status_code']} {bullet_resp['body']}",
+            )
             return {"error": "Could not fetch player stats from lichess.org"}
         rapid_body = rapid_resp["body"]
         blitz_body = blitz_resp["body"]
@@ -304,7 +314,7 @@ class Lichess:
 
         # Flair (constant width)
         flair_svg = ""
-        if player_data["flair"]:
+        if player_data["flair"] and player_data["flair"] in LICHESS_FLAIRS:
             flair_svg = f"""<image href="{LICHESS_FLAIRS[player_data['flair']]}" x="{x_pos}" y="17" width="{FLAIR_WIDTH}" />"""
             x_pos += FLAIR_WIDTH + GAP
 
