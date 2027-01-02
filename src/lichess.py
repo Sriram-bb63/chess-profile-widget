@@ -1,6 +1,7 @@
 import concurrent.futures
 import copy
 import logging
+from html import escape
 
 import requests
 
@@ -241,14 +242,14 @@ class Lichess:
         # Title (variable width, bold)
         title_svg = ""
         if player_data["title"]:
-            title_svg = f"""<text x="{x_pos}" y="25" fill="#b68335" font-family="Arial" font-weight="bold" font-size="16" dominant-baseline="hanging">{player_data["title"]}</text>"""
+            title_svg = f"""<text x="{x_pos}" y="25" fill="#b68335" font-family="Arial" font-weight="bold" font-size="16" dominant-baseline="hanging">{escape(str(player_data["title"]))}</text>"""
             title_width = (
                 get_string_width(player_data["title"], 16) * BOLD_WIDTH_MULTIPLIER
             )
             x_pos += title_width + GAP
 
         # Username (variable width)
-        username_svg = f"""<text x="{x_pos}" y="25" fill="{colors['text-bright']}" font-family="Arial" font-size="18" dominant-baseline="hanging">{player_data['username']}</text>"""
+        username_svg = f"""<text x="{x_pos}" y="25" fill="{colors['text-bright']}" font-family="Arial" font-size="18" dominant-baseline="hanging">{escape(str(player_data['username']))}</text>"""
         x_pos += get_string_width(player_data["username"], 18) + GAP
 
         # Flair (constant width)
@@ -268,10 +269,10 @@ class Lichess:
             <text x="15" y="50" fill="{colors['text-light']}" font-family="Arial" font-size="10"
                 dominant-baseline="hanging">
                 <tspan>Joined:</tspan>
-                <tspan fill="{colors['text-bright']}">{player_data['joined']}</tspan>
+                <tspan fill="{colors['text-bright']}">{escape(str(player_data['joined']))}</tspan>
                 <tspan>|</tspan>
                 <tspan>Last seen:</tspan>
-                <tspan fill="{colors['text-bright']}">{player_data['last_seen']}</tspan>
+                <tspan fill="{colors['text-bright']}">{escape(str(player_data['last_seen']))}</tspan>
                 <tspan>|</tspan>
                 <tspan>Time spent:</tspan>
                 <tspan fill="{colors['text-bright']}">{Lichess.normalize_time_spent(player_data["play_time"])}</tspan>
@@ -284,15 +285,15 @@ class Lichess:
                 player_data["bio"], font_size=10, max_width=375
             )
             if len(bio_lines) == 1:
-                bio_svg = f"""<text x="15" y="82" fill="{colors['text-mid']}" font-family="Arial" font-size="10">{bio_lines[0]}</text>"""
+                bio_svg = f"""<text x="15" y="82" fill="{colors['text-mid']}" font-family="Arial" font-size="10">{escape(bio_lines[0])}</text>"""
             elif len(bio_lines) == 2:
-                bio_svg = f"""<text x="15" y="75" fill="{colors['text-mid']}" font-family="Arial" font-size="10">{bio_lines[0]}</text><text x="15" y="90" fill="{colors['text-mid']}" font-family="Arial" font-size="10">{bio_lines[1]}</text>"""
+                bio_svg = f"""<text x="15" y="75" fill="{colors['text-mid']}" font-family="Arial" font-size="10">{escape(bio_lines[0])}</text><text x="15" y="90" fill="{colors['text-mid']}" font-family="Arial" font-size="10">{escape(bio_lines[1])}</text>"""
 
-        rapid_svg = f"""<rect x="10" y="100" width="120" height="150" fill="{colors['fg']}" rx="5" ry="5" /> <path transform="scale(0.06, -0.06) translate(475, -2300)" x="100" y="100" d="{LICHESS_TIME_RAPID_PATH}" fill="#A46E23" /> <text x="80" y="130" fill="{colors['text-bright']}" font-family="Arial" font-size="14" font-weight="" text-anchor="middle">Rapid</text> <text x="70" y="160" fill="{colors['text-bright']}" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">{player_data['stats']['rapid']['last']}</text> <text x="70" y="185" fill="{colors['text-mid']}" font-family="Arial" font-size="12" text-anchor="middle"> Highest</text> <text x="70" y="200" fill="{colors['text-mid']}" font-family="Arial" font-size="14" text-anchor="middle">{player_data['stats']['rapid']['best']}</text> <text x="70" y="225" font-family="Arial" font-size="11" text-anchor="middle"> <tspan fill="{colors['win']}">{player_data['stats']['rapid']['wins']}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['draw']}">{player_data['stats']['rapid']['draws']}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['loss']}">{player_data['stats']['rapid']['losses']}</tspan> </text>"""
+        rapid_svg = f"""<rect x="10" y="100" width="120" height="150" fill="{colors['fg']}" rx="5" ry="5" /> <path transform="scale(0.06, -0.06) translate(475, -2300)" x="100" y="100" d="{LICHESS_TIME_RAPID_PATH}" fill="#A46E23" /> <text x="80" y="130" fill="{colors['text-bright']}" font-family="Arial" font-size="14" font-weight="" text-anchor="middle">Rapid</text> <text x="70" y="160" fill="{colors['text-bright']}" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">{escape(str(player_data['stats']['rapid']['last']))}</text> <text x="70" y="185" fill="{colors['text-mid']}" font-family="Arial" font-size="12" text-anchor="middle"> Highest</text> <text x="70" y="200" fill="{colors['text-mid']}" font-family="Arial" font-size="14" text-anchor="middle">{escape(str(player_data['stats']['rapid']['best']))}</text> <text x="70" y="225" font-family="Arial" font-size="11" text-anchor="middle"> <tspan fill="{colors['win']}">{escape(str(player_data['stats']['rapid']['wins']))}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['draw']}">{escape(str(player_data['stats']['rapid']['draws']))}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['loss']}">{escape(str(player_data['stats']['rapid']['losses']))}</tspan> </text>"""
 
-        blitz_svg = f"""<rect x="140" y="100" width="120" height="150" fill="{colors['fg']}" rx="5" ry="5" /> <path transform="scale(0.06, -0.06) translate(2700, -2300)" x="100" y="100" d="{LICHESS_TIME_BLITZ_PATH}" fill="#A46E23" /> <text x="208" y="130" fill="{colors['text-bright']}" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Blitz</text> <text x="200" y="160" fill="{colors['text-bright']}" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">{player_data['stats']['blitz']['last']}</text> <text x="200" y="185" fill="{colors['text-mid']}" font-family="Arial" font-size="12" text-anchor="middle"> Highest</text> <text x="200" y="200" fill="{colors['text-mid']}" font-family="Arial" font-size="14" text-anchor="middle">{player_data['stats']['blitz']['best']}</text> <text x="200" y="225" font-family="Arial" font-size="11" text-anchor="middle"> <tspan fill="{colors['win']}">{player_data['stats']['blitz']['wins']}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['draw']}">{player_data['stats']['blitz']['draws']}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['loss']}">{player_data['stats']['blitz']['losses']}</tspan> </text>"""
+        blitz_svg = f"""<rect x="140" y="100" width="120" height="150" fill="{colors['fg']}" rx="5" ry="5" /> <path transform="scale(0.06, -0.06) translate(2700, -2300)" x="100" y="100" d="{LICHESS_TIME_BLITZ_PATH}" fill="#A46E23" /> <text x="208" y="130" fill="{colors['text-bright']}" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Blitz</text> <text x="200" y="160" fill="{colors['text-bright']}" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">{escape(str(player_data['stats']['blitz']['last']))}</text> <text x="200" y="185" fill="{colors['text-mid']}" font-family="Arial" font-size="12" text-anchor="middle"> Highest</text> <text x="200" y="200" fill="{colors['text-mid']}" font-family="Arial" font-size="14" text-anchor="middle">{escape(str(player_data['stats']['blitz']['best']))}</text> <text x="200" y="225" font-family="Arial" font-size="11" text-anchor="middle"> <tspan fill="{colors['win']}">{escape(str(player_data['stats']['blitz']['wins']))}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['draw']}">{escape(str(player_data['stats']['blitz']['draws']))}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['loss']}">{escape(str(player_data['stats']['blitz']['losses']))}</tspan> </text>"""
 
-        bullet_svg = f"""<rect x="270" y="100" width="120" height="150" fill="{colors['fg']}" rx="5" ry="5" /> <path transform="scale(0.06, -0.06) translate(4760, -2320)" x="100" y="100" d="{LICHESS_TIME_BULLET_PATH}" fill="#A46E23" /> <text x="340" y="130" fill="{colors['text-bright']}" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Bullet</text> <text x="330" y="160" fill="{colors['text-bright']}" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">{player_data['stats']['bullet']['last']}</text> <text x="330" y="185" fill="{colors['text-mid']}" font-family="Arial" font-size="12" text-anchor="middle"> Highest</text> <text x="330" y="200" fill="{colors['text-mid']}" font-family="Arial" font-size="14" text-anchor="middle">{player_data['stats']['bullet']['best']}</text> <text x="330" y="225" font-family="Arial" font-size="11" text-anchor="middle"> <tspan fill="{colors['win']}">{player_data['stats']['bullet']['wins']}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['draw']}">{player_data['stats']['bullet']['draws']}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['loss']}">{player_data['stats']['bullet']['losses']}</tspan> </text>"""
+        bullet_svg = f"""<rect x="270" y="100" width="120" height="150" fill="{colors['fg']}" rx="5" ry="5" /> <path transform="scale(0.06, -0.06) translate(4760, -2320)" x="100" y="100" d="{LICHESS_TIME_BULLET_PATH}" fill="#A46E23" /> <text x="340" y="130" fill="{colors['text-bright']}" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Bullet</text> <text x="330" y="160" fill="{colors['text-bright']}" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">{escape(str(player_data['stats']['bullet']['last']))}</text> <text x="330" y="185" fill="{colors['text-mid']}" font-family="Arial" font-size="12" text-anchor="middle"> Highest</text> <text x="330" y="200" fill="{colors['text-mid']}" font-family="Arial" font-size="14" text-anchor="middle">{escape(str(player_data['stats']['bullet']['best']))}</text> <text x="330" y="225" font-family="Arial" font-size="11" text-anchor="middle"> <tspan fill="{colors['win']}">{escape(str(player_data['stats']['bullet']['wins']))}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['draw']}">{escape(str(player_data['stats']['bullet']['draws']))}</tspan> <tspan fill="{colors['text-mid']}">|</tspan> <tspan fill="{colors['loss']}">{escape(str(player_data['stats']['bullet']['losses']))}</tspan> </text>"""
 
         svg = "".join(
             [
